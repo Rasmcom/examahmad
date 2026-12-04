@@ -1,0 +1,10 @@
+# قائمة سماح: لا يُرفع إلا ملفات البرنامج، حتى لا تتسرب بيانات الطلاب
+*
+!.gitignore
+!README.md
+!إدارة-الاختبارات.html
+!توزيع-اللجان.html
+!noor-extension/
+!noor-extension/manifest.json
+!noor-extension/popup.html
+!noor-extension/popup.js

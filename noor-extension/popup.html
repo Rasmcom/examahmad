@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+body{width:320px;margin:0;padding:12px;font-family:"Segoe UI",Tahoma,sans-serif;font-size:13px;color:#1d2433;line-height:1.6}
+h1{font-size:15px;margin:0 0 8px;color:#1e8e5a}
+button{display:block;width:100%;margin:6px 0;padding:8px;font:inherit;border-radius:7px;border:1px solid #1f5fbf;background:#1f5fbf;color:#fff;cursor:pointer}
+button.sec{background:#fff;color:#1f5fbf}
+button.del{background:#fff;color:#c0392b;border-color:#e6b8b2}
+button:disabled{opacity:.45;cursor:default}
+#count{background:#e8f0fc;border-radius:7px;padding:6px 10px;font-weight:700}
+#msg{margin-top:6px;white-space:pre-line}
+.mut{color:#667085;font-size:12px}
+</style>
+</head>
+<body>
+<h1>🏫 سحب بيانات نور</h1>
+<div id="count"></div>
+<button id="grabAll">① سحب كل صفحات الكشف</button>
+<button id="grab" class="sec">سحب الصفحة المعروضة فقط</button>
+<button id="send">② إرسال إلى برنامج اللجان</button>
+<button id="copy" class="sec">نسخ البيانات (ثم Ctrl+V في البرنامج)</button>
+<button id="clear" class="del">مسح المسحوب</button>
+<div id="msg"></div>
+<p class="mut">اسحب كل صفحة من كشف الطلاب ثم أرسلها مرة واحدة. البيانات تبقى على جهازك، وتُمسح من الإضافة بعد إرسالها.</p>
+<script src="popup.js"></script>
+</body>
+</html>

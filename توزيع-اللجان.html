@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامج توزيع لجان الطلاب</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1d2433;--mut:#667085;--line:#e3e8ef;--pri:#1f5fbf;--pri2:#e8f0fc;--bad:#c0392b;--ok:#1e8e5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+header{background:var(--pri);color:#fff;padding:18px 28px}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+main{max-width:1150px;margin:0 auto;padding:20px;display:grid;gap:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:850px){.grid2{grid-template-columns:1fr}}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+h2{margin:0 0 10px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th{background:#f8fafc;color:var(--mut);font-weight:600;font-size:13px}
+input,select{font:inherit;padding:6px 8px;border:1px solid #cdd5e0;border-radius:6px;background:#fff;width:100%}
+input[type=checkbox]{width:auto}
+td input{min-width:60px}
+button{font:inherit;cursor:pointer;border:1px solid var(--pri);background:var(--pri);color:#fff;padding:7px 14px;border-radius:7px}
+button.sec{background:#fff;color:var(--pri)}
+button.del{background:#fff;color:var(--bad);border-color:#e6b8b2;padding:3px 9px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.field{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut);min-width:150px;flex:1}
+.cards{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--pri2);border-radius:8px;padding:10px 16px;min-width:130px}
+.stat b{display:block;font-size:22px;color:var(--pri)}
+.stat span{font-size:12px;color:var(--mut)}
+.warn{background:#fdecea;color:var(--bad);border:1px solid #f3c5bf;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+.vh{background:var(--pri2);font-weight:700;color:var(--pri)}
+.bad{color:var(--bad);font-weight:600}
+.muted{color:var(--mut);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media print{header,.noprint,.grid2,#setup{display:none!important}body{background:#fff}section{border:none;padding:0}main{padding:0}}
+#drop{border:2px dashed #9db6dd;border-radius:10px;padding:22px;text-align:center;background:#f8fbff;cursor:pointer;color:var(--mut)}
+#drop.over{background:var(--pri2);border-color:var(--pri)}
+#drop b{color:var(--pri);font-size:16px}
+textarea{width:100%;min-height:90px;font:inherit;border:1px solid #cdd5e0;border-radius:8px;padding:8px}
+.ic{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:190px;flex:1}
+.ic .i{font-size:30px;line-height:1}
+.ic b{display:block;font-size:26px;line-height:1.1}
+.ic span{font-size:13px;color:var(--mut)}
+.ic.t{background:#e8f0fc;border-color:#bcd2f3}.ic.n{background:#e9f7ef;border-color:#bfe3cf}.ic.e{background:#fff4e5;border-color:#f5d7a6}.ic.c{background:#f3ecfb;border-color:#d9c7ef}
+.gtitle{margin:18px 0 8px;font-size:17px;color:var(--pri)}
+.map{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--pri);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>برنامج توزيع لجان الطلاب</h1>
+  <p>توزيع اللجان على الفصول والمقرات وفقاً لعدد الطلاب في كل فصل، مع ترقيم أرقام الجلوس تلقائياً</p>
+</header>
+<main>
+  <section id="imp" class="noprint">
+    <h2>📥 استيراد بيانات الطلاب من نور</h2>
+    <p class="muted" style="margin-top:0">يتعذر الاتصال المباشر بنظام نور من صفحة محلية (يتطلب تسجيل دخول). صدّر قائمة الطلاب من نور ثم ادخلها بإحدى الطرق التالية. تبقى البيانات في متصفحك على جهازك فقط ولا تُرسل إلى أي جهة.</p>
+    <div id="drop" onclick="document.getElementById('file').click()">
+      <b>📁 اسحب ملف نور هنا أو اضغط للاختيار</b><br>
+      Excel ‏(xlsx) · CSV · ‏TXT · ملف HTML/‏XLS المُصدَّر من نور
+    </div>
+    <input type="file" id="file" multiple accept=".xlsx,.xls,.csv,.txt,.tsv,.html,.htm" style="display:none">
+    <details id="guide" open>
+      <summary>❓ كيف أستورد من نور وكيف تُصنَّف البيانات؟</summary>
+      <ol style="line-height:2;margin:8px 0">
+        <li>في نور افتح تقرير <b>«كشف بيانات الطلاب»</b>، واختر العام الدراسي ثم <b>الصف</b> و<b>النظام الدراسي</b> (منتظم / تعليم إلكتروني)، واترك الفصل على «الكل».</li>
+        <li>صدّر التقرير بصيغة <b>Excel (xlsx)</b>. كرّر ذلك لكل صف ولكل نظام دراسي، فيصبح لديك ملف لكل صف ونظام.</li>
+        <li>اسحب <b>كل الملفات دفعة واحدة</b> إلى المنطقة أعلاه (أو اخترها معاً). تُدمج تلقائياً، وإعادة رفع ملف بالاسم نفسه تستبدله ولا تكرر أعداده.</li>
+        <li>تظهر الأيقونات: الإجمالي وعدد الفصول، ثم لكل صف انتظام وإلكتروني. اضغط <b>«اعتماد في التوزيع»</b> لنقل الفصول إلى جدول توزيع اللجان.</li>
+      </ol>
+      <table style="max-width:560px"><thead><tr><th>في ملف نور</th><th>في البرنامج</th></tr></thead><tbody>
+        <tr><td>الصف (مثل: الثاني الثانوي)</td><td>الصف، ويُرتَّب تلقائياً: الأول ثم الثاني ثم الثالث</td></tr>
+        <tr><td>الفصل (مثل: 1، 2 ...)</td><td>الفصل داخل الصف؛ وتُجمع الصفحات المتعددة للفصل الواحد</td></tr>
+        <tr><td>النظام الدراسي</td><td>«منتظم» ← انتظام، وما فيه «إلكتروني» أو «عن بعد» ← تعليم إلكتروني</td></tr>
+        <tr><td>سجل الطالب</td><td>يُحتسب «مستمر في الدراسة» فقط</td></tr>
+      </tbody></table>
+      <p class="muted">أسماء قوائم نور وخطواتها قد تختلف قليلاً بحسب الصلاحية والإصدار. المهم أن يكون الملف بتنسيق كشف بيانات الطلاب الذي أرسلتَ نموذجه. وتُقرأ أيضاً الجداول المسطحة (أعمدة: الصف، الفصل، نوع التعليم).</p>
+    </details>
+    <details>
+      <summary>📋 أو الصق الجدول (نسخ من شاشة نور أو من Excel)</summary>
+      <textarea id="paste" placeholder="انسخ الجدول مع صف العناوين (الصف، الفصل، نوع التعليم ...) والصقه هنا"></textarea>
+      <div class="actions"><button class="sec" onclick="parsePaste()">تحليل المنسوخ</button></div>
+    </details>
+    <div id="mapBox" style="display:none">
+      <h2 style="margin-top:14px">ربط الأعمدة <span class="muted" id="mapInfo"></span></h2>
+      <div class="map" id="maps"></div>
+      <div class="actions"><button onclick="analyzeNow()">تصنيف البيانات</button></div>
+    </div>
+    <div id="impStats"></div>
+    <div id="stuBox"></div>
+  </section>
+
+  <section id="setup">
+    <h2>الإعدادات العامة</h2>
+    <div class="row">
+      <label class="field">الحد الأقصى للطلاب في اللجنة
+        <input type="number" id="size" min="1" value="25"></label>
+      <label class="field">رقم أول لجنة
+        <input type="number" id="startNo" min="1" value="1"></label>
+      <label class="field">رقم أول جلوس
+        <input type="number" id="startSeat" min="1" value="1"></label>
+      <label class="field">طريقة توزيع اللجان على المقرات
+        <select id="mode">
+          <option value="seq">تعبئة تسلسلية (مقر بعد مقر)</option>
+          <option value="bal">توزيع متوازن حسب عدد القاعات</option>
+        </select></label>
+      <label class="field">دمج الفصول
+        <span style="display:flex;gap:6px;align-items:center;color:var(--ink)">
+          <input type="checkbox" id="mix"> السماح بأكثر من فصل في اللجنة الواحدة</span></label>
+    </div>
+    <p class="muted">بدون الدمج: يُقسَّم كل فصل على لجان متساوية قدر الإمكان (مثلاً 52 طالباً بحد 25 ← لجان 18 و17 و17).
+      مع الدمج: تُملأ اللجان حتى الحد الأقصى ويُكمَّل النقص من الفصل التالي.</p>
+  </section>
+
+  <div class="grid2">
+    <section>
+      <h2>الفصول وأعداد الطلاب</h2>
+      <table id="clsTbl"><thead><tr><th>الفصل</th><th>عدد الطلاب</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="actions"><button class="sec" onclick="addClass()">+ إضافة فصل</button>
+        <button class="sec" onclick="bulkClasses()">لصق قائمة</button></div>
+    </section>
+    <section>
+      <h2>المقرات والقاعات</h2>
+      <table id="venTbl"><thead><tr><th>المقر</th><th>عدد القاعات</th><th>سعة القاعة</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="actions"><button class="sec" onclick="addVenue()">+ إضافة مقر</button></div>
+    </section>
+  </div>
+
+  <div class="actions noprint">
+    <button onclick="run()">توزيع اللجان</button>
+    <button class="sec" onclick="window.print()">طباعة</button>
+    <button class="sec" onclick="exportCsv()">تصدير Excel (CSV)</button>
+    <button class="sec" onclick="resetAll()">إعادة ضبط</button>
+  </div>
+
+  <section id="result" style="display:none">
+    <h2>النتيجة</h2>
+    <div id="stats" class="cards"></div>
+    <div id="warns"></div>
+    <h2 style="margin-top:16px">جدول اللجان</h2>
+    <table id="out"></table>
+    <h2 style="margin-top:16px">ملخص المقرات</h2>
+    <table id="sumVen"></table>
+  </section>
+</main>
+
+<script>
+const KEY='committees-v1';
+const DEFAULT={size:25,startNo:1,startSeat:1,mode:'seq',mix:false,
+  classes:[{name:'الأول - أ',count:32},{name:'الأول - ب',count:30},{name:'الثاني - أ',count:41},{name:'الثاني - ب',count:28}],
+  venues:[{name:'المقر الرئيسي',rooms:3,cap:30},{name:'المقر الفرعي',rooms:3,cap:30}]};
+let S=load();
+let last=null;
+
+function load(){try{return Object.assign({},DEFAULT,JSON.parse(localStorage.getItem(KEY)))}catch(e){return JSON.parse(JSON.stringify(DEFAULT))}}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}
+  catch(e){try{localStorage.setItem(KEY,JSON.stringify({...S,src:(S.src||[]).map(s=>({...s,students:[]}))}))}catch(e2){}}
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== منطق التوزيع (دالة نقية) ===== */
+function distribute(s){
+  const size=Math.max(1,Math.floor(+s.size)||1);
+  const classes=s.classes.filter(c=>(+c.count)>0).map(c=>({name:c.name||'(بدون اسم)',count:Math.floor(+c.count)}));
+  const cm=[];
+  if(!s.mix){
+    for(const c of classes){
+      const k=Math.ceil(c.count/size), base=Math.floor(c.count/k), extra=c.count%k;
+      for(let i=0;i<k;i++){const n=base+(i<extra?1:0);cm.push({segs:[{cls:c.name,cnt:n}],total:n});}
+    }
+  }else{
+    let cur=null;
+    for(const c of classes){
+      let rem=c.count;
+      while(rem>0){
+        if(!cur||cur.total>=size){cur={segs:[],total:0};cm.push(cur);}
+        const t=Math.min(size-cur.total,rem);
+        cur.segs.push({cls:c.name,cnt:t});cur.total+=t;rem-=t;
+      }
+    }
+  }
+  // أرقام اللجان وأرقام الجلوس
+  let seat=Math.floor(+s.startSeat)||1;
+  cm.forEach((c,i)=>{
+    c.no=(Math.floor(+s.startNo)||1)+i;
+    c.from=seat;
+    for(const g of c.segs){g.from=seat;g.to=seat+g.cnt-1;seat+=g.cnt;}
+    c.to=seat-1;
+  });
+  // توزيع على المقرات
+  const venues=s.venues.map(v=>({name:v.name||'(بدون اسم)',rooms:Math.max(0,Math.floor(+v.rooms)||0),cap:Math.floor(+v.cap)||0}));
+  const C=cm.length, R=venues.reduce((a,v)=>a+v.rooms,0);
+  const quota=venues.map(()=>0);
+  if(s.mode==='bal'&&R>0){
+    const tgt=Math.min(C,R);
+    const raw=venues.map(v=>tgt*v.rooms/R);
+    raw.forEach((x,i)=>quota[i]=Math.min(venues[i].rooms,Math.floor(x)));
+    let left=tgt-quota.reduce((a,b)=>a+b,0);
+    const order=raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]);
+    for(let p=0;left>0&&p<order.length*3;p++){const i=order[p%order.length][1];if(quota[i]<venues[i].rooms){quota[i]++;left--;}}
+  }else{
+    let left=C;venues.forEach((v,i)=>{quota[i]=Math.min(v.rooms,left);left-=quota[i];});
+  }
+  const slots=[];
+  venues.forEach((v,vi)=>{for(let r=1;r<=quota[vi];r++)slots.push({venue:v.name,room:'قاعة '+r,cap:v.cap,vi});});
+  cm.forEach((c,i)=>{
+    const sl=slots[i];
+    if(sl){c.venue=sl.venue;c.room=sl.room;c.cap=sl.cap;c.vi=sl.vi;c.over=sl.cap>0&&c.total>sl.cap;}
+    else{c.venue=null;}
+  });
+  const students=classes.reduce((a,c)=>a+c.count,0);
+  const unassigned=cm.filter(c=>!c.venue).length;
+  const over=cm.filter(c=>c.over).length;
+  return {cm,venues,students,rooms:R,unassigned,over,classes,size};
+}
+
+/* ===== واجهة المستخدم ===== */
+function bindSettings(){
+  for(const k of['size','startNo','startSeat'])document.getElementById(k).value=S[k];
+  document.getElementById('mode').value=S.mode;
+  document.getElementById('mix').checked=S.mix;
+}
+function readSettings(){
+  for(const k of['size','startNo','startSeat'])S[k]=+document.getElementById(k).value||1;
+  S.mode=document.getElementById('mode').value;
+  S.mix=document.getElementById('mix').checked;
+  save();
+}
+function renderTables(){
+  document.querySelector('#clsTbl tbody').innerHTML=S.classes.map((c,i)=>
+    `<tr><td><input value="${esc(c.name)}" onchange="S.classes[${i}].name=this.value;save()"></td>
+     <td><input type="number" min="0" value="${c.count}" onchange="S.classes[${i}].count=+this.value;save()"></td>
+     <td><button class="del" onclick="S.classes.splice(${i},1);save();renderTables()">حذف</button></td></tr>`).join('');
+  document.querySelector('#venTbl tbody').innerHTML=S.venues.map((v,i)=>
+    `<tr><td><input value="${esc(v.name)}" onchange="S.venues[${i}].name=this.value;save()"></td>
+     <td><input type="number" min="0" value="${v.rooms}" onchange="S.venues[${i}].rooms=+this.value;save()"></td>
+     <td><input type="number" min="0" value="${v.cap}" onchange="S.venues[${i}].cap=+this.value;save()"></td>
+     <td><button class="del" onclick="S.venues.splice(${i},1);save();renderTables()">حذف</button></td></tr>`).join('');
+}
+function addClass(){S.classes.push({name:'',count:0});save();renderTables()}
+function addVenue(){S.venues.push({name:'',rooms:1,cap:S.size});save();renderTables()}
+function bulkClasses(){
+  const t=prompt('الصق قائمة الفصول، كل سطر: اسم الفصل ثم رقم (مفصولان بفاصلة أو مسافة أو Tab)\nمثال:\nالأول أ, 32\nالأول ب, 30');
+  if(!t)return;
+  const rows=[];
+  for(const line of t.split(/\r?\n/)){
+    const m=line.trim().match(/^(.*?)[,\t;\s]+(\d+)$/);
+    if(m)rows.push({name:m[1].trim(),count:+m[2]});
+  }
+  if(rows.length){S.classes=rows;save();renderTables();}else alert('لم يُتعرَّف على أي سطر صالح');
+}
+function resetAll(){if(confirm('سيتم مسح كل البيانات والعودة للقيم الافتراضية. متابعة؟')){S=JSON.parse(JSON.stringify(DEFAULT));save();bindSettings();renderTables();document.getElementById('result').style.display='none';}}
+
+function run(){
+  readSettings();
+  const r=distribute(S);last=r;
+  document.getElementById('result').style.display='block';
+  document.getElementById('stats').innerHTML=
+    [['عدد الطلاب',r.students],['عدد اللجان',r.cm.length],['عدد الفصول',r.classes.length],['القاعات المتاحة',r.rooms]]
+    .map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join('');
+  const w=[];
+  if(r.unassigned)w.push(`ينقص ${r.unassigned} قاعة: توجد ${r.unassigned} لجنة بلا مقر. أضف قاعات أو مقرات أو ارفع الحد الأقصى للجنة.`);
+  if(r.over)w.push(`${r.over} لجنة يتجاوز عدد طلابها سعة القاعة المخصصة لها (موضَّحة بالأحمر).`);
+  if(!r.cm.length)w.push('لا يوجد طلاب. أدخل أعداد الفصول أولاً.');
+  document.getElementById('warns').innerHTML=w.map(x=>`<div class="warn">${x}</div>`).join('');
+  document.getElementById('out').innerHTML=
+    '<thead><tr><th>رقم اللجنة</th><th>المقر</th><th>القاعة</th><th>الفصل</th><th>عدد الطلاب</th><th>أرقام الجلوس</th></tr></thead><tbody>'+
+    r.cm.map(c=>{
+      const bad=c.over?' class="bad"':'';
+      return `<tr><td><b>${c.no}</b></td><td>${c.venue?esc(c.venue):'<span class="bad">غير موزعة</span>'}</td><td>${c.room||'-'}</td>
+        <td>${c.segs.map(g=>esc(g.cls)+(c.segs.length>1?` (${g.cnt})`:'')).join(' + ')}</td>
+        <td${bad}>${c.total}${c.over?' ⚠ سعة '+c.cap:''}</td><td>${c.from} – ${c.to}</td></tr>`}).join('')+'</tbody>';
+  const rows=r.venues.map((v,i)=>{
+    const list=r.cm.filter(c=>c.vi===i&&c.venue);
+    return {name:v.name,n:list.length,stu:list.reduce((a,c)=>a+c.total,0),first:list[0]&&list[0].no,lastNo:list.length&&list[list.length-1].no};
+  });
+  document.getElementById('sumVen').innerHTML=
+    '<thead><tr><th>المقر</th><th>عدد اللجان</th><th>عدد الطلاب</th><th>اللجان من – إلى</th></tr></thead><tbody>'+
+    rows.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.n}</td><td>${x.stu}</td><td>${x.n?x.first+' – '+x.lastNo:'-'}</td></tr>`).join('')+'</tbody>';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+function exportCsv(){
+  if(!last)run();
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[['رقم اللجنة','المقر','القاعة','الفصل','عدد الطلاب','من جلوس','إلى جلوس']];
+  for(const c of last.cm)for(const g of c.segs)
+    lines.push([c.no,c.venue||'غير موزعة',c.room||'',g.cls,g.cnt,g.from,g.to]);
+  const blob=new Blob(['﻿'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='توزيع-اللجان.csv';a.click();
+}
+
+/* ===== استيراد وتصنيف بيانات نور ===== */
+const norm=s=>String(s==null?'':s).replace(/[ً-ٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const FIELDS=[
+  ['grade','الصف',[/^الصف$/,/^الصف/,/الصف/,/مرحله/]],
+  ['cls','الفصل',[/^الفصل$/,/^الفصل(?! الدراسي)/,/شعبه/]],
+  ['type','نوع التعليم',[/نوع التعليم/,/نمط/,/نوع الدراسه/,/التعليم/]],
+  ['name','اسم الطالب (اختياري)',[/اسم الطالب/,/^الاسم/,/اسم/]],
+  ['id','رقم الهوية (اختياري)',[/رقم الهويه/,/الهويه/,/السجل المدني/,/رقم الطالب/]]
+];
+let RAW=null;
+
+function findHeader(rows){
+  let best=0,bs=-1;
+  rows.slice(0,25).forEach((r,i)=>{
+    const sc=r.filter(c=>/الصف|الفصل|نوع التعليم|اسم الطالب|الهويه|المرحله/.test(norm(c))).length;
+    if(sc>bs){bs=sc;best=i;}
+  });
+  return best;
+}
+function detectMap(hdr){
+  const h=hdr.map(norm),used=new Set(),m={};
+  for(const [k,,pats] of FIELDS){
+    m[k]=-1;
+    for(const p of pats){const i=h.findIndex((x,j)=>!used.has(j)&&p.test(x));if(i>=0){m[k]=i;used.add(i);break;}}
+  }
+  return m;
+}
+function isElectronic(v){return /الكترون|عن بعد|افتراض|منصه|اون ?لاين/.test(norm(v));}
+function aggregate(rows,hi,map){
+  const g=new Map(),stu=[];let skipped=0;
+  for(const r of rows.slice(hi+1)){
+    const grade=map.grade>=0?String(r[map.grade]==null?'':r[map.grade]).trim():'';
+    const cls=map.cls>=0?String(r[map.cls]==null?'':r[map.cls]).trim():'';
+    if(!grade&&!cls){skipped++;continue;}
+    if(norm(grade)===norm(rows[hi][map.grade]))continue;
+    const e=map.type>=0&&isElectronic(r[map.type]);
+    const key=grade+'\u0001'+cls;
+    let o=g.get(key);if(!o){o={grade:grade||'(بدون صف)',cls:cls||'',n:0,e:0};g.set(key,o);}
+    if(e)o.e++;else o.n++;
+    if(map.name>=0)stu.push([String(r[map.name]==null?'':r[map.name]).trim(),map.id>=0?String(r[map.id]==null?'':r[map.id]).trim():'',grade||'(بدون صف)',cls,e?'e':'n',map.sec>=0?String(r[map.sec]||'').trim():'']);
+  }
+  const res=sortGroups([...g.values()]);res.students=stu;return res;
+}
+function sortGroups(arr){
+  const rank=s=>{s=norm(s);
+    const st=/ابتدائ/.test(s)?1:/متوسط/.test(s)?2:/ثانو/.test(s)?3:0;
+    const no=/اول/.test(s)?1:/ثاني/.test(s)?2:/ثالث/.test(s)?3:/رابع/.test(s)?4:/خامس/.test(s)?5:/سادس/.test(s)?6:99;
+    return st*100+no;};
+  return arr.sort((a,b)=>rank(a.grade)-rank(b.grade)||a.grade.localeCompare(b.grade,'ar')||a.cls.localeCompare(b.cls,'ar',{numeric:true}));
+}
+
+/* دمج عدة ملفات: كل ملف يُستبدل عند إعادة استيراده بنفس الاسم، وتُجمع الأعداد عند تطابق الصف والفصل */
+function addSource(name,groups,noType,students,meta){
+  S.src=(S.src||[]).filter(x=>x.name!==name);
+  S.src.push({name,groups:[...groups],noType:!!noType,students:students||[],meta:meta||null});
+  rebuildImp();
+}
+function rebuildImp(){
+  const m=new Map();
+  for(const s of S.src||[])for(const x of s.groups){
+    const k=x.grade+'\u0001'+x.cls;const o=m.get(k)||{grade:x.grade,cls:x.cls,n:0,e:0};
+    o.n+=x.n;o.e+=x.e;m.set(k,o);
+  }
+  S.imp=sortGroups([...m.values()]);
+  S.impNoType=(S.src||[]).some(s=>s.noType);
+  save();renderStats();
+}
+function removeSrc(i){S.src.splice(i,1);rebuildImp();}
+function loadMatrix(rows,name){
+  rows=rows.filter(r=>r.some(c=>String(c==null?'':c).trim()!==''));
+  if(rows.length<2){alert('لم يُعثر على بيانات في الملف');return;}
+  const hi=findHeader(rows);
+  RAW={rows,hi,name:name||'جدول منسوخ'};
+  const hdr=rows[hi],map=detectMap(hdr);
+  document.getElementById('mapBox').style.display='block';
+  document.getElementById('mapInfo').textContent='(تم اكتشاف '+(rows.length-hi-1)+' صف بيانات؛ عدّل الربط إن لزم)';
+  document.getElementById('maps').innerHTML=FIELDS.map(([k,label])=>
+    `<label class="field">${label}<select id="map_${k}"><option value="-1">— غير موجود —</option>`+
+    hdr.map((h,i)=>`<option value="${i}"${map[k]===i?' selected':''}>${esc(h||('عمود '+(i+1)))}</option>`).join('')+`</select></label>`).join('');
+  if(map.grade>=0)analyzeNow();
+}
+function analyzeNow(){
+  const map={};for(const [k] of FIELDS)map[k]=+document.getElementById('map_'+k).value;
+  if(map.grade<0&&map.cls<0){alert('اختر عمود الصف أو الفصل على الأقل');return;}
+  const ag=aggregate(RAW.rows,RAW.hi,map);addSource(RAW.name,ag,map.type<0,ag.students);
+}
+
+/* قراءة الملفات */
+function parseDelim(text){
+  const first=text.split(/\r?\n/).slice(0,5).join('\n');
+  const cnt=d=>(first.match(new RegExp(d==='\t'?'\t':'\\'+d,'g'))||[]).length;
+  const d=['\t',';',','].sort((a,b)=>cnt(b)-cnt(a))[0];
+  const rows=[];let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(cur);cur='';}
+    else if(c==='\n'){row.push(cur.replace(/\r$/,''));rows.push(row);row=[];cur='';}
+    else cur+=c;
+  }
+  row.push(cur);rows.push(row);return rows;
+}
+function parseHtmlTables(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  let best=null,bn=0;
+  doc.querySelectorAll('table').forEach(t=>{const n=t.querySelectorAll('tr').length;if(n>bn){bn=n;best=t;}});
+  if(!best)return [];
+  return [...best.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim()));
+}
+function parseText(text){
+  text=text.replace(/^﻿/,'');
+  return /^\s*<(!doctype|html|table|\?xml|meta)/i.test(text)?parseHtmlTables(text):parseDelim(text);
+}
+async function inflateRaw(u8){
+  const s=new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('ملف غير صالح');
+  const cnt=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={};
+  for(let i=0;i<cnt&&dv.getUint32(p,true)===0x02014b50;i++){
+    const meth=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    out[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={meth,csz,lo};
+    p+=46+nl+el+cl;
+  }
+  return {u8,dv,out};
+}
+async function zipText(z,name){
+  const f=z.out[name];if(!f)return null;
+  const st=f.lo+30+z.dv.getUint16(f.lo+26,true)+z.dv.getUint16(f.lo+28,true);
+  const data=z.u8.subarray(st,st+f.csz);
+  return new TextDecoder().decode(f.meth===0?data:await inflateRaw(data));
+}
+async function readXlsxAll(buf){
+  const z=unzip(buf);
+  const sheets=Object.keys(z.out).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>z.out[b].csz-z.out[a].csz);
+  if(!sheets.length)throw new Error('لا توجد ورقة بيانات');
+  const sst=[];const sx=await zipText(z,'xl/sharedStrings.xml');
+  if(sx){const d=new DOMParser().parseFromString(sx,'application/xml');
+    for(const si of d.getElementsByTagName('si'))sst.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));}
+  const all=[];
+  for(const sn of sheets){
+  const doc=new DOMParser().parseFromString(await zipText(z,sn),'application/xml');
+  const rows=[];
+  for(const r of doc.getElementsByTagName('row')){
+    const row=[];
+    for(const c of r.getElementsByTagName('c')){
+      const ref=(c.getAttribute('r')||'').replace(/\d+/g,'');let ci=0;for(const ch of ref)ci=ci*26+ch.charCodeAt(0)-64;ci--;
+      const t=c.getAttribute('t');let v='';
+      if(t==='inlineStr')v=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');
+      else{const ve=c.getElementsByTagName('v')[0];v=ve?ve.textContent:'';if(t==='s')v=sst[+v]||'';}
+      row[ci<0?row.length:ci]=v;
+    }
+    rows.push(Array.from(row,x=>x==null?'':x));
+  }
+  all.push(rows);
+  }
+  return all;
+}
+async function readXlsx(buf){return (await readXlsxAll(buf))[0];}
+
+/* تصدير «كشف بيانات الطلاب» من نور: ورقة لكل فصل، والصف/الفصل/النظام في رأس الورقة */
+function parseNoorClassSheets(all){
+  const LAB=['النظام الدراسي','الصف','القسم','الفصل'],NL=LAB.map(norm);
+  const recs=[],seen=new Set();let found=0,skipped=0,excluded=0,dups=0;
+  for(const rows of all){
+    const info={};let hi=-1,mc=-1,sc=-1,nc=-1,ic=-1;
+    rows.forEach((r,i)=>{
+      const nr=r.map(norm);
+      LAB.forEach((L,li)=>{
+        const j=nr.indexOf(NL[li]);
+        if(j>=0&&!(L in info)){const v=r.find((c,k)=>k!==j&&String(c).trim()!==''&&String(c).trim()!==':'&&!NL.includes(nr[k]));if(v!==undefined)info[L]=String(v).trim();}
+      });
+      if(hi<0&&nr.includes('م')&&nr.some(x=>x.includes('اسم الطالب'))){hi=i;mc=nr.indexOf('م');nc=nr.findIndex(x=>x.includes('اسم الطالب'));}
+      if(hi>=0&&i<=hi+1){
+        if(sc<0){const k=nr.indexOf('سجل الطالب');if(k>=0)sc=k;}
+        if(ic<0){const k=nr.indexOf('رقمها');if(k>=0)ic=k;}
+      }
+    });
+    if(hi<0||!info['الصف']){if(rows.some(r=>r.some(c=>String(c).trim()!=='')))skipped++;continue;}
+    for(const r of rows.slice(hi+1)){
+      if(!/^\d+$/.test(String(r[mc]==null?'':r[mc]).trim()))continue;
+      const st=sc>=0?norm(r[sc]):'';
+      if(st&&!/مستمر/.test(st)){excluded++;continue;}
+      const id=ic>=0?String(r[ic]==null?'':r[ic]).trim():'';
+      if(id){if(seen.has(id)){dups++;continue;}seen.add(id);}
+      recs.push({g:info['الصف'],c:info['الفصل']||'',t:info['النظام الدراسي']||'',s:info['القسم']||'',name:nc>=0?String(r[nc]==null?'':r[nc]).trim():'',id});
+    }
+    found++;
+  }
+  if(!found)return null;
+  // فصل بنفس الرقم في أقسام/مسارات مختلفة: يُميَّز باسم القسم بدل دمجهما
+  const secs=new Map();
+  for(const x of recs){const k=x.g+'\u0001'+x.c;if(!secs.has(k))secs.set(k,new Set());secs.get(k).add(x.s);}
+  const out=[['الصف','الفصل','نوع التعليم','اسم','هوية','قسم']];
+  for(const x of recs){const multi=secs.get(x.g+'\u0001'+x.c).size>1;out.push([x.g,multi&&x.s?x.c+' ('+x.s+')':x.c,x.t,x.name,x.id,x.s]);}
+  const g=aggregate(out,0,{grade:0,cls:1,type:2,name:3,id:4,sec:5});
+  g.meta={pages:found,skipped,excluded,dups};
+  return g;
+}
+async function handleFile(f){
+  try{
+    const buf=await f.arrayBuffer(),u8=new Uint8Array(buf);
+    let rows;
+    if(u8[0]===0x50&&u8[1]===0x4b){
+      const all=await readXlsxAll(buf);
+      const noor=parseNoorClassSheets(all);
+      if(noor&&noor.length){
+        document.getElementById('mapBox').style.display='none';
+        addSource(f.name,noor,false,noor.students,noor.meta);
+        return;
+      }
+      rows=all[0];
+    }
+    else if(u8[0]===0xD0&&u8[1]===0xCF){alert('هذا ملف Excel قديم (xls ثنائي). افتحه في Excel واحفظه بصيغة xlsx أو CSV، أو انسخ الجدول والصقه.');return;}
+    else{
+      let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(buf);}catch(e){text=new TextDecoder('windows-1256').decode(buf);}
+      rows=parseText(text);
+    }
+    loadMatrix(rows,f.name);
+  }catch(e){alert('تعذرت قراءة الملف: '+e.message);}
+}
+function parsePaste(){const t=document.getElementById('paste').value;if(!t.trim())return;loadMatrix(parseText(t));}
+
+/* عرض الإحصاءات */
+const card=(ic,label,v,cl)=>`<div class="ic ${cl}"><div class="i">${ic}</div><div><b>${v}</b><span>${label}</span></div></div>`;
+function renderStats(){
+  const box=document.getElementById('impStats'),g=S.imp;
+  if(!g||!g.length){box.innerHTML='';renderStudents();return;}
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const N=sum(g.map(x=>x.n)),E=sum(g.map(x=>x.e)),T=N+E;
+  const grades=[...new Set(g.map(x=>x.grade))];
+  const fsum=s=>s.groups.reduce((a,x)=>a+x.n+x.e,0);
+  const metaNote=s=>{const m=s.meta;if(!m)return '';const w=[];
+    if(m.skipped)w.push('⚠ تعذّر التعرّف على '+m.skipped+' ورقة (لم تُحتسب)');
+    if(m.excluded)w.push('استُبعد '+m.excluded+' طالب غير مستمر في الدراسة');
+    if(m.dups)w.push('تكرر '+m.dups+' طالب وحُسب مرة واحدة');
+    return w.length?'<span style="color:#a15c00;display:block">'+w.join(' · ')+'</span>':'';};
+  let h='<h2 style="margin-top:16px">📄 الملفات المحمّلة</h2><div class="cards">'+
+    (S.src||[]).map((s,i)=>`<div class="ic" style="min-width:260px;flex:0 1 auto"><div class="i">📄</div><div><b style="font-size:15px">${esc(s.name)}</b><span>${s.meta&&s.meta.pages?s.meta.pages+' ورقة (صفحات) ← ':''}${s.groups.length} فصل · ${fsum(s)} طالب</span>${metaNote(s)}</div><button class="del" onclick="removeSrc(${i})">✕</button></div>`).join('')+'</div>'+
+    '<h2 style="margin-top:16px">📊 ملخص عام</h2><div class="cards">'+
+    card('👥','إجمالي الطلاب',T,'t')+card('🏫','إجمالي الفصول',g.length,'c')+
+    card('🪑','طلاب الانتظام',N,'n')+card('💻','طلاب التعليم الإلكتروني',E,'e')+card('📚','عدد الصفوف',grades.length,'c')+'</div>';
+  if(S.impNoType)h+='<div class="warn" style="background:#fff8e1;color:#8a6d00;border-color:#f0dc9a">لم يُحدَّد عمود نوع التعليم، فاعتُبر جميع الطلاب انتظاماً.</div>';
+  for(const gr of grades){
+    const L=g.filter(x=>x.grade===gr),n=sum(L.map(x=>x.n)),e=sum(L.map(x=>x.e));
+    h+=`<h3 class="gtitle">${esc(gr)}</h3><div class="cards">`+
+      card('👥','إجمالي طلاب الصف',n+e,'t')+card('🏫','عدد فصول الصف',L.length,'c')+
+      card('🪑','انتظام',n,'n')+card('💻','تعليم إلكتروني',e,'e')+'</div>'+
+      `<details><summary>تفاصيل فصول ${esc(gr)}</summary><table><thead><tr><th>الفصل</th><th>انتظام</th><th>إلكتروني</th><th>الإجمالي</th></tr></thead><tbody>`+
+      L.map(x=>`<tr><td>${esc(x.cls||'—')}</td><td>${x.n}</td><td>${x.e}</td><td><b>${x.n+x.e}</b></td></tr>`).join('')+'</tbody></table></details>';
+  }
+  h+=`<div class="row" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--line)">
+    <label class="field">اعتماد الفصول المستوردة في توزيع اللجان
+      <select id="useType"><option value="all">جميع الطلاب (انتظام + إلكتروني)</option><option value="n">الانتظام فقط</option><option value="e">التعليم الإلكتروني فقط</option></select></label>
+    <button onclick="applyImp()">اعتماد في التوزيع ⬇</button>
+    <button class="sec" onclick="clearImp()">مسح البيانات المستوردة</button></div>`;
+  box.innerHTML=h;
+  renderStudents();
+}
+/* قائمة الطلاب */
+const TL={n:'انتظام',e:'تعليم إلكتروني'};
+function allStudents(){return (S.src||[]).flatMap(s=>s.students||[]);}
+function renderStudents(){
+  const box=document.getElementById('stuBox'),all=allStudents();
+  if(!all.length){box.innerHTML='';return;}
+  const grades=[...new Set(all.map(x=>x[2]))];
+  box.innerHTML=`<h2 style="margin-top:18px">👤 قائمة الطلاب (${all.length})</h2>
+  <div class="row"><label class="field">بحث بالاسم أو الهوية<input id="stuQ" oninput="renderStudentRows()"></label>
+  <label class="field">الصف<select id="stuG" onchange="stuGradeChanged()"><option value="">الكل</option>${grades.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join('')}</select></label>
+  <label class="field">الفصل<select id="stuC" onchange="renderStudentRows()"><option value="">الكل</option></select></label>
+  <label class="field">نوع التعليم<select id="stuT" onchange="renderStudentRows()"><option value="">الكل</option><option value="n">انتظام</option><option value="e">تعليم إلكتروني</option></select></label>
+  <button class="sec" onclick="exportStudents()">تصدير القائمة (CSV)</button></div>
+  <div id="stuRows"></div>`;
+  stuGradeChanged();
+}
+function stuGradeChanged(){
+  const g=document.getElementById('stuG').value;
+  const cls=[...new Set(allStudents().filter(x=>!g||x[2]===g).map(x=>x[3]))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true}));
+  document.getElementById('stuC').innerHTML='<option value="">الكل</option>'+cls.map(c=>`<option value="${esc(c)}">${esc(c||'—')}</option>`).join('');
+  renderStudentRows();
+}
+function filteredStudents(){
+  const q=norm(document.getElementById('stuQ').value),g=document.getElementById('stuG').value,c=document.getElementById('stuC').value,t=document.getElementById('stuT').value;
+  return allStudents().filter(x=>(!g||x[2]===g)&&(!c||x[3]===c)&&(!t||x[4]===t)&&(!q||norm(x[0]).includes(q)||x[1].includes(q)));
+}
+function renderStudentRows(){
+  const L=filteredStudents(),show=L.slice(0,300);
+  document.getElementById('stuRows').innerHTML=`<p class="muted">يعرض ${show.length} من ${L.length} طالب${L.length>300?' (حدّد بالصف/الفصل أو ابحث لتضييق القائمة؛ والتصدير يشمل كل نتائج التصفية)':''}</p>
+  <table><thead><tr><th>#</th><th>الاسم</th><th>الهوية</th><th>الصف</th><th>الفصل</th><th>نوع التعليم</th></tr></thead><tbody>`+
+  show.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${TL[x[4]]}</td></tr>`).join('')+'</tbody></table>';
+}
+function exportStudents(){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[['الاسم','الهوية','الصف','الفصل','نوع التعليم']].concat(filteredStudents().map(x=>[x[0],x[1],x[2],x[3],TL[x[4]]]));
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['﻿'+lines.map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+  a.download='قائمة-الطلاب.csv';a.click();
+}
+function applyImp(){
+  const t=document.getElementById('useType').value;
+  S.classes=S.imp.map(x=>({name:x.cls?x.grade+' - '+x.cls:x.grade,count:t==='all'?x.n+x.e:t==='n'?x.n:x.e})).filter(c=>c.count>0);
+  save();renderTables();document.getElementById('clsTbl').scrollIntoView({behavior:'smooth'});
+}
+function clearImp(){S.imp=null;S.src=[];save();renderStats();document.getElementById('mapBox').style.display='none';}
+
+const dz=document.getElementById('drop');
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+async function handleFiles(list){for(const f of [...list])await handleFile(f);}
+dz.addEventListener('drop',e=>{handleFiles(e.dataTransfer.files);});
+document.getElementById('file').addEventListener('change',e=>{const l=[...e.target.files];e.target.value='';handleFiles(l);});
+
+bindSettings();renderTables();renderStats();
+</script>
+</body>
+</html>
