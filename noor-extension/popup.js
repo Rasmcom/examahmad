@@ -69,6 +69,10 @@ async function refresh() {
   ['send', 'copy', 'clear'].forEach(id => { $(id).disabled = !p.length; });
 }
 
+/* تبويب برنامج اللجان: الملف على الجهاز، أو صفحته على الإنترنت */
+const PROGRAM_PAGE = 'https://rasmcom.github.io/examahmad/';
+const isProgram = url => !!url && (url.startsWith('file:') || url.startsWith(PROGRAM_PAGE));
+
 function isNoor(url) {
   try {
     const u = new URL(url);
@@ -157,7 +161,7 @@ async function send() {
   const text = TAG + JSON.stringify(await getPages());
   const tabs = await chrome.tabs.query({});
   for (const t of tabs) {
-    if (!t.url || !t.url.startsWith('file:')) continue;
+    if (!isProgram(t.url)) continue;
     try {
       const [r] = await chrome.scripting.executeScript({ target: { tabId: t.id }, world: 'MAIN', func: deliver, args: [text] });
       if (r && r.result) {
@@ -169,7 +173,7 @@ async function send() {
       }
     } catch (e) { /* تبويب لا يُسمح بالوصول إليه */ }
   }
-  say('لم أجد برنامج اللجان مفتوحاً.\nافتحه في هذا المتصفح، وفعّل «السماح بالوصول إلى عناوين URL للملفات» من تفاصيل الإضافة. أو استخدم زر النسخ.');
+  say('لم أجد برنامج اللجان مفتوحاً.\nافتح صفحته ' + PROGRAM_PAGE + ' في هذا المتصفح، أو افتح الملف من جهازك بعد تفعيل «السماح بالوصول إلى عناوين URL للملفات» من تفاصيل الإضافة. أو استخدم زر النسخ.');
 }
 
 async function copy() {

@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "سحب بيانات نور لبرنامج اللجان",
-  "version": "1.0",
+  "version": "1.1",
   "description": "يقرأ جداول صفحة نور المعروضة عند ضغطك، ويرسلها إلى برنامج إدارة الاختبارات على جهازك. لا يتصل بأي خادم.",
   "action": { "default_title": "سحب بيانات نور", "default_popup": "popup.html" },
   "permissions": ["activeTab", "scripting", "storage", "clipboardWrite"],
-  "host_permissions": ["https://noor.moe.gov.sa/*", "file:///*"]
+  "host_permissions": ["https://noor.moe.gov.sa/*", "file:///*", "https://rasmcom.github.io/examahmad/*"]
 }
